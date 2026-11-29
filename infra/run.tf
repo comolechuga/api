@@ -26,6 +26,8 @@ resource "google_cloud_run_v2_service" "api" {
           memory = "512Mi"
         }
         cpu_idle = true
+        # More CPU while starting: Python cold starts are otherwise slow.
+        startup_cpu_boost = true
       }
 
       startup_probe {
