@@ -42,3 +42,55 @@ resource "auth0_resource_server_scopes" "api" {
     }
   }
 }
+
+# --- Swagger UI client --------------------------------------------------------
+# /docs signs in as a first-party public client (authorization code + PKCE, no
+# secret), like the web SPA. The page is served by this API, so the client and
+# its grant live here (consumers declare their own grants).
+
+locals {
+  docs_origins = ["https://${local.platform.hosts.api}", "http://localhost:8081"]
+}
+
+resource "auth0_client" "docs" {
+  name        = "comolechuga-api-docs"
+  description = "Swagger UI at https://${local.platform.hosts.api}/docs (authorization code + PKCE)."
+  app_type    = "spa"
+
+  is_first_party  = true
+  oidc_conformant = true
+
+  callbacks   = [for origin in local.docs_origins : "${origin}/docs/oauth2-redirect"]
+  web_origins = local.docs_origins
+
+  # No refresh tokens: a docs session lasts one access token (15 minutes).
+  grant_types = ["authorization_code"]
+
+  jwt_configuration {
+    alg = "RS256"
+  }
+}
+
+resource "auth0_client_credentials" "docs" {
+  client_id             = auth0_client.docs.client_id
+  authentication_method = "none"
+}
+
+# Domain connections are only automatic for third-party clients (see web).
+data "auth0_connection" "login" {
+  for_each = toset(["google-oauth2", "Username-Password-Authentication"])
+  name     = each.key
+}
+
+resource "auth0_connection_client" "docs" {
+  for_each      = data.auth0_connection.login
+  connection_id = each.value.id
+  client_id     = auth0_client.docs.client_id
+}
+
+resource "auth0_client_grant" "docs_api" {
+  client_id    = auth0_client.docs.client_id
+  audience     = auth0_resource_server.api.identifier
+  subject_type = "user"
+  scopes       = keys(local.scopes)
+}

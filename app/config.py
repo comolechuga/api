@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["https://comolechuga.cl", "http://localhost:5173"]
     """Origins allowed by CORS, as a JSON list."""
     firestore_database_id: str
+    docs_client_id: str | None = None
+    """Auth0 client of the Swagger UI at /docs. Without it, /docs cannot sign in."""
 
 
 @lru_cache

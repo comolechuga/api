@@ -1,4 +1,5 @@
 import json
+import re
 
 import jwt
 import pytest
@@ -68,10 +69,37 @@ def test_openapi_describes_every_route_and_its_scopes(client):
         "/v1/orders/{order_id}",
         "/v1/prices",
     ]
-    assert doc["paths"]["/v1/orders"]["post"]["security"] == [{"HTTPBearer": ["orders:write"]}]
-    assert doc["paths"]["/v1/orders"]["get"]["security"] == [{"HTTPBearer": ["orders:read"]}]
+    assert doc["paths"]["/v1/orders"]["post"]["security"] == [
+        {"OAuth2AuthorizationCodeBearer": ["orders:write"]}
+    ]
+    assert doc["paths"]["/v1/orders"]["get"]["security"] == [
+        {"OAuth2AuthorizationCodeBearer": ["orders:read"]}
+    ]
     assert "security" not in doc["paths"]["/v1/prices"]["get"]
-    assert client.get("/docs").status_code == 200
+    flow = doc["components"]["securitySchemes"]["OAuth2AuthorizationCodeBearer"]["flows"]
+    assert flow["authorizationCode"]["authorizationUrl"] == (
+        "https://comolechuga-dev.us.auth0.com/authorize"
+    )
+    assert sorted(flow["authorizationCode"]["scopes"]) == ["orders:read", "orders:write"]
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_docs_load_only_self_hosted_assets(client, path):
+    response = client.get(path)
+    assert response.status_code == 200
+    urls = re.findall(r'(?:src|href)="([^"]+)"', response.text)
+    assert urls
+    assert all(url.startswith("/static/") for url in urls), urls
+    for url in urls:
+        assert client.get(url).status_code == 200
+
+
+def test_swagger_ui_signs_in_with_pkce_for_this_api(client):
+    page = client.get("/docs").text
+    assert '"usePkceWithAuthorizationCodeGrant": true' in page
+    assert '"audience": "https://api.comolechuga.cl"' in page
+    assert "clientSecret" not in page
+    assert client.get("/docs/oauth2-redirect").status_code == 200
 
 
 def test_unknown_route_is_404(client):

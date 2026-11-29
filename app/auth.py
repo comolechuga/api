@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 import jwt
 from fastapi import Depends, HTTPException, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, SecurityScopes
+from fastapi.security import OAuth2AuthorizationCodeBearer, SecurityScopes
 from pydantic import BaseModel
 
 from .config import Settings, get_settings
@@ -20,7 +20,14 @@ SCOPES = {
     "orders:write": "Create orders",
 }
 
-bearer_scheme = HTTPBearer(description=f"Auth0 access token. Scopes: {', '.join(SCOPES)}.")
+# Auth0's authorization code flow. The URLs and scopes only describe the flow
+# in OpenAPI, so that Swagger UI at /docs can sign in; the API itself only reads
+# the bearer token.
+oauth2_scheme = OAuth2AuthorizationCodeBearer(
+    authorizationUrl=f"{get_settings().auth0_issuer}authorize",
+    tokenUrl=f"{get_settings().auth0_issuer}oauth/token",
+    scopes=SCOPES,
+)
 
 
 class User(BaseModel):
@@ -58,14 +65,14 @@ def actor_chain(claims: dict[str, Any]) -> list[str]:
 def get_current_user(
     security_scopes: SecurityScopes,
     request: Request,
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer_scheme)],
+    token: Annotated[str, Depends(oauth2_scheme)],
     jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> User:
     try:
-        signing_key = jwks_client.get_signing_key_from_jwt(credentials.credentials)
+        signing_key = jwks_client.get_signing_key_from_jwt(token)
         claims = jwt.decode(
-            credentials.credentials,
+            token,
             signing_key.key,
             algorithms=["RS256"],
             audience=settings.auth0_audience,

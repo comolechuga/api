@@ -47,6 +47,10 @@ resource "google_cloud_run_v2_service" "api" {
         value = google_firestore_database.orders.name
       }
       env {
+        name  = "DOCS_CLIENT_ID"
+        value = auth0_client.docs.client_id
+      }
+      env {
         name  = "CORS_ORIGINS"
         value = jsonencode(local.cors_origins)
       }

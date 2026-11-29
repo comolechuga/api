@@ -11,7 +11,7 @@ frontend and the MCP server reuse. The contract is section 8 of
 | `GET /v1/cities`, `GET /v1/prices?city=` | public | Search lettuce prices by city |
 | `GET /v1/orders`, `GET /v1/orders/{order_id}` | `orders:read` | View the caller's orders |
 | `POST /v1/orders` | `orders:write` | Create an order |
-| `GET /docs`, `GET /redoc`, `GET /openapi.json` | public | Generated documentation |
+| `GET /docs`, `GET /redoc`, `GET /openapi.json` | public | Generated documentation. `/docs` can sign in and call the API |
 
 ## How it works
 
@@ -20,7 +20,8 @@ anyone who knows those docs can read it:
 
 ```
 app/
-  main.py           # the FastAPI app, CORS, request log
+  main.py           # the FastAPI app, CORS, request log, docs UIs
+  static/           # self-hosted Swagger UI and ReDoc (pinned versions)
   config.py         # settings from environment variables (pydantic-settings)
   auth.py           # token verification: Security(get_current_user, scopes=[...])
   models.py         # Pydantic request and response models
@@ -42,6 +43,16 @@ app/
     or invalid token, and this is the only deliberate deviation from the
     tutorial.
   - Public routes never look at the token.
+- **Try it from `/docs`.** "Authorize" signs in with Auth0 (Google or email)
+  through the authorization code flow with PKCE, as the public client
+  `comolechuga-api-docs`, and gets a token for this API with the selected
+  scopes. "Try it out" then calls the real API as that user, and the orders
+  show up on the website as **Documentación de la API**.
+  - Swagger UI and ReDoc are served from `app/static/`, not from a CDN,
+    because the page holds the user's token ("Custom Docs UI Static Assets"
+    in the FastAPI docs). `app/static/README.md` records the versions.
+  - The client has no secret and no refresh tokens, so a session lasts one
+    access token (15 minutes).
 - **Errors** are FastAPI's defaults: `{"detail": "..."}`, and `422` with
   Pydantic's error list for invalid input.
 - **Ownership.** The user is the token's `sub`. Orders live in Firestore at
@@ -98,7 +109,10 @@ CI authenticates through Workload Identity Federation as `ci-api`.
   `allUsers` invoker, runtime SA `run-api`, 0 to 2 instances);
 - the Auth0 resource server `https://api.comolechuga.cl` with scopes
   `orders:read` and `orders:write`. Clients get access through grants in
-  their own repositories (`web`, `mcp`).
+  their own repositories (`web`, `mcp`);
+- the Auth0 client `comolechuga-api-docs` of the Swagger UI, its login
+  connections and its grant to the API. It lives here because this
+  repository serves `/docs`.
 
 Never apply locally. A local plan:
 
