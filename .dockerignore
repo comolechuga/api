@@ -1,0 +1,7 @@
+node_modules
+dist
+infra
+test
+.git
+.github
+.env

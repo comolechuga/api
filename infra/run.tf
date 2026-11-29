@@ -1,0 +1,63 @@
+# The serverless NEG in platform refers to this service by name.
+resource "google_cloud_run_v2_service" "api" {
+  name                = "api"
+  location            = local.region
+  ingress             = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
+  deletion_protection = false
+
+  template {
+    service_account = local.platform.runtime_service_accounts.api
+
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 2
+    }
+
+    containers {
+      image = var.image
+
+      ports {
+        container_port = 8080
+      }
+
+      resources {
+        limits = {
+          cpu    = "1"
+          memory = "512Mi"
+        }
+        cpu_idle = true
+      }
+
+      startup_probe {
+        http_get {
+          path = "/healthz"
+        }
+      }
+
+      env {
+        name  = "AUTH0_ISSUER"
+        value = local.platform.auth0_issuer
+      }
+      env {
+        name  = "AUTH0_AUDIENCE"
+        value = local.audience
+      }
+      env {
+        name  = "FIRESTORE_DATABASE_ID"
+        value = google_firestore_database.orders.name
+      }
+      env {
+        name  = "CORS_ORIGINS"
+        value = join(",", local.cors_origins)
+      }
+    }
+  }
+}
+
+# The load balancer sends no Google identity; protection is OAuth in the API.
+resource "google_cloud_run_v2_service_iam_member" "public_invoker" {
+  name     = google_cloud_run_v2_service.api.name
+  location = google_cloud_run_v2_service.api.location
+  role     = "roles/run.invoker"
+  member   = "allUsers"
+}

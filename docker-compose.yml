@@ -1,0 +1,33 @@
+name: comolechuga-api
+
+services:
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:593.0.0-emulators
+    command: gcloud emulators firestore start --host-port=0.0.0.0:8085
+    ports:
+      - "127.0.0.1:8085:8085"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8085/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: dev
+    environment:
+      PORT: "8080"
+      AUTH0_ISSUER: https://comolechuga-dev.us.auth0.com/
+      AUTH0_AUDIENCE: https://api.comolechuga.cl
+      CORS_ORIGINS: https://comolechuga.cl,http://localhost:5173
+      FIRESTORE_EMULATOR_HOST: firestore:8085
+      GOOGLE_CLOUD_PROJECT: lettuce-mcp
+      FIRESTORE_DATABASE_ID: lettuce-local
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./src:/app/src:ro
+    depends_on:
+      firestore:
+        condition: service_healthy
