@@ -109,7 +109,7 @@ CI authenticates through Workload Identity Federation as `ci-api`.
 
 - the Firestore database (`api-<random suffix>`, no delete protection);
 - the Cloud Run service `api` (internal load balancer ingress only,
-  `allUsers` invoker, runtime SA `run-api`, 0 to 2 instances);
+  `allUsers` invoker, runtime SA `run-api`, 1 to 2 instances (one always warm, CPU only during requests));
 - the Auth0 resource server `https://api.comolechuga.cl` with scopes
   `orders:read` and `orders:write`. Clients get access through grants in
   their own repositories (`web`, `mcp`);
