@@ -1,17 +1,16 @@
 # comolechuga api
 
 Lettuce prices and orders API of the comolechuga proof of concept, served at
-`https://api.comolechuga.cl`. In the airline analogy this is the existing
-backend API (search flights, view and create bookings) that both the web
+`https://api.comolechuga.cl`. It is the existing backend API that both the web
 frontend and the MCP server reuse. The contract is section 8 of
 [`platform/docs/contracts.md`](https://github.com/comolechuga/platform/blob/main/docs/contracts.md).
 
-| Route | Auth | Airline equivalent |
+| Route | Auth | Purpose |
 |---|---|---|
-| `GET /healthz` | public | |
-| `GET /v1/cities`, `GET /v1/prices?city=` | public | Search flights |
-| `GET /v1/orders`, `GET /v1/orders/{id}` | `orders:read` | View my bookings |
-| `POST /v1/orders` | `orders:write` | Book a flight |
+| `GET /healthz` | public | Health check |
+| `GET /v1/cities`, `GET /v1/prices?city=` | public | Search lettuce prices by city |
+| `GET /v1/orders`, `GET /v1/orders/{id}` | `orders:read` | View the caller's orders |
+| `POST /v1/orders` | `orders:write` | Create an order |
 | `GET /openapi.json` | public | OpenAPI 3.1 description |
 
 ## How it works
