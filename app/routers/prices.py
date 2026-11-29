@@ -1,5 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..auth import User, get_optional_user
 from ..models import Price, Prices
 from ..prices import CITIES, VARIETIES, resolve_city, unit_price
 
@@ -12,8 +15,12 @@ def list_cities() -> list[str]:
 
 
 @router.get("/prices")
-def get_prices(city: str) -> Prices:
-    """Unit prices for every variety. `city` ignores case, accents and extra spaces."""
+def get_prices(city: str, user: Annotated[User | None, Depends(get_optional_user)]) -> Prices:
+    """Unit prices for every variety. `city` ignores case, accents and extra spaces.
+
+    Public. When a token is sent, the request log records who searched (for
+    example ChatGPT through the MCP), so the token must be valid.
+    """
     canonical = resolve_city(city)
     if canonical is None:
         raise unknown_city(city)

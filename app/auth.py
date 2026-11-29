@@ -2,7 +2,8 @@
 
 The API validates Auth0 access tokens itself: the caller is the token's `sub`.
 Routes declare the scopes they need with
-`Security(get_current_user, scopes=[...])`.
+`Security(get_current_user, scopes=[...])`. Public routes that want to know who
+calls, when a token is sent, use `get_optional_user`.
 """
 
 from functools import lru_cache
@@ -27,6 +28,13 @@ oauth2_scheme = OAuth2AuthorizationCodeBearer(
     authorizationUrl=f"{get_settings().auth0_issuer}authorize",
     tokenUrl=f"{get_settings().auth0_issuer}oauth/token",
     scopes=SCOPES,
+)
+# The same scheme, but a missing token is not an error.
+optional_oauth2_scheme = OAuth2AuthorizationCodeBearer(
+    authorizationUrl=f"{get_settings().auth0_issuer}authorize",
+    tokenUrl=f"{get_settings().auth0_issuer}oauth/token",
+    scopes=SCOPES,
+    auto_error=False,
 )
 
 
@@ -62,13 +70,8 @@ def actor_chain(claims: dict[str, Any]) -> list[str]:
     return chain
 
 
-def get_current_user(
-    security_scopes: SecurityScopes,
-    request: Request,
-    token: Annotated[str, Depends(oauth2_scheme)],
-    jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> User:
+def verify_token(token: str, jwks_client: jwt.PyJWKClient, settings: Settings) -> User:
+    """Verifies signature (RS256), issuer, audience and expiry. Invalid is 401."""
     try:
         signing_key = jwks_client.get_signing_key_from_jwt(token)
         claims = jwt.decode(
@@ -88,12 +91,22 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
 
-    user = User(
+    return User(
         sub=claims["sub"],
         client_id=claims.get("client_id") or claims.get("azp") or "",
         actor_chain=actor_chain(claims),
         scopes=claims.get("scope", "").split(),
     )
+
+
+def get_current_user(
+    security_scopes: SecurityScopes,
+    request: Request,
+    token: Annotated[str, Depends(oauth2_scheme)],
+    jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> User:
+    user = verify_token(token, jwks_client, settings)
     request.state.user = user  # for the request log
 
     # Unlike the FastAPI tutorial, a missing scope is 403, not 401: RFC 6750
@@ -109,4 +122,19 @@ def get_current_user(
                     )
                 },
             )
+    return user
+
+
+def get_optional_user(
+    request: Request,
+    token: Annotated[str | None, Depends(optional_oauth2_scheme)],
+    jwks_client: Annotated[jwt.PyJWKClient, Depends(get_jwks_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> User | None:
+    """The caller when a token is sent, else None. A token that is sent must be
+    valid (401 otherwise, as RFC 6750 requires); no scope is needed."""
+    if token is None:
+        return None
+    user = verify_token(token, jwks_client, settings)
+    request.state.user = user  # for the request log
     return user

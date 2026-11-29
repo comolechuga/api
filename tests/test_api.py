@@ -53,11 +53,34 @@ def test_prices_without_city_is_422(client):
     assert client.get("/v1/prices").status_code == 422
 
 
-def test_public_routes_ignore_tokens_even_invalid_ones(client):
-    assert client.get("/v1/prices?city=Santiago", headers=auth("garbage")).status_code == 200
-    assert (
-        client.get("/v1/cities", headers=auth(make_token(aud="https://other"))).status_code == 200
+def test_cities_ignore_tokens_even_invalid_ones(client):
+    assert client.get("/v1/cities", headers=auth("garbage")).status_code == 200
+    assert client.get("/v1/cities", headers=auth(make_token(aud="https://x"))).status_code == 200
+
+
+def test_prices_record_the_caller_when_a_valid_token_is_sent(client, capsys):
+    obo = make_token(
+        sub="auth0|searcher",
+        scope="orders:read",
+        client_id="mcp-obo-client",
+        act={"sub": "mcp-obo-client", "act": {"sub": "chatgpt-client"}},
     )
+    assert client.get("/v1/prices?city=Santiago", headers=auth(obo)).status_code == 200
+    no_scope = auth(make_token(scope=""))
+    assert client.get("/v1/prices?city=Santiago", headers=no_scope).status_code == 200
+
+    lines = capsys.readouterr().out.splitlines()
+    entries = [json.loads(line) for line in lines if line.startswith("{")]
+    searches = [e for e in entries if e["path"] == "/v1/prices"]
+    assert searches[0]["sub"] == "auth0|searcher"
+    assert searches[0]["actor_chain"] == ["mcp-obo-client", "chatgpt-client"]
+
+
+def test_prices_reject_an_invalid_token(client):
+    for token in ["garbage", make_token(aud="https://other"), make_token(expires_in=-60)]:
+        response = client.get("/v1/prices?city=Santiago", headers=auth(token))
+        assert response.status_code == 401
+        assert response.headers["www-authenticate"] == "Bearer"
 
 
 def test_openapi_describes_every_route_and_its_scopes(client):
@@ -75,7 +98,8 @@ def test_openapi_describes_every_route_and_its_scopes(client):
     assert doc["paths"]["/v1/orders"]["get"]["security"] == [
         {"OAuth2AuthorizationCodeBearer": ["orders:read"]}
     ]
-    assert "security" not in doc["paths"]["/v1/prices"]["get"]
+    assert doc["paths"]["/v1/prices"]["get"]["security"] == [{"OAuth2AuthorizationCodeBearer": []}]
+    assert "security" not in doc["paths"]["/v1/cities"]["get"]
     flow = doc["components"]["securitySchemes"]["OAuth2AuthorizationCodeBearer"]["flows"]
     assert flow["authorizationCode"]["authorizationUrl"] == (
         "https://comolechuga-dev.us.auth0.com/authorize"

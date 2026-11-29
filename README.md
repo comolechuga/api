@@ -8,7 +8,7 @@ frontend and the MCP server reuse. The contract is section 8 of
 | Route | Auth | Purpose |
 |---|---|---|
 | `GET /healthz` | public | Health check |
-| `GET /v1/cities`, `GET /v1/prices?city=` | public | Search lettuce prices by city |
+| `GET /v1/cities`, `GET /v1/prices?city=` | public (prices: optional token) | Search lettuce prices by city |
 | `GET /v1/orders`, `GET /v1/orders/{order_id}` | `orders:read` | View the caller's orders |
 | `POST /v1/orders` | `orders:write` | Create an order |
 | `GET /docs`, `GET /redoc`, `GET /openapi.json` | public | Generated documentation. `/docs` can sign in and call the API |
@@ -42,7 +42,10 @@ app/
     FastAPI tutorial uses 401 here, but RFC 6750 reserves 401 for a missing
     or invalid token, and this is the only deliberate deviation from the
     tutorial.
-  - Public routes never look at the token.
+  - `GET /v1/cities` never looks at the token. `GET /v1/prices` is public,
+    but when a token is sent it must be valid (otherwise `401`), and the
+    request log records who searched. The MCP server sends one, so searches
+    from ChatGPT are attributed to the user.
 - **Try it from `/docs`.** "Authorize" signs in with Auth0 (Google or email)
   through the authorization code flow with PKCE, as the public client
   `comolechuga-api-docs`, and gets a token for this API with the selected
