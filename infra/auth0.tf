@@ -15,6 +15,9 @@ resource "auth0_resource_server" "api" {
   token_dialect  = "rfc9068_profile"
   token_lifetime = 900
 
+  # The SPA keeps sessions alive with rotating refresh tokens.
+  allow_offline_access = true
+
   skip_consent_for_verifiable_first_party_clients = true
 
   # User tokens require an explicit client grant; no machine-to-machine access.
