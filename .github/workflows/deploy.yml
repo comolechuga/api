@@ -52,7 +52,7 @@ jobs:
         id: image
         run: |
           gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
-          docker build --target prod -t "$IMAGE_REPO:${{ github.sha }}" .
+          docker build -t "$IMAGE_REPO:${{ github.sha }}" .
           docker push "$IMAGE_REPO:${{ github.sha }}"
           digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE_REPO:${{ github.sha }}")
           echo "ref=$IMAGE_REPO@${digest#*@}" >> "$GITHUB_OUTPUT"
