@@ -30,7 +30,12 @@ resource "google_cloud_run_v2_service" "api" {
         startup_cpu_boost = true
       }
 
+      # Probe every second: with the default 10 s period, the first attempt
+      # fails while the app starts and every cold start waits 10 s.
       startup_probe {
+        period_seconds    = 1
+        timeout_seconds   = 1
+        failure_threshold = 30
         http_get {
           path = "/healthz"
         }
