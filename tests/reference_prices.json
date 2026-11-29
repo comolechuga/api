@@ -1,0 +1,420 @@
+[
+ {
+  "city": "Arica",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 730
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1260
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1110
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1550
+   }
+  ]
+ },
+ {
+  "city": "Iquique",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1220
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1170
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1530
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1410
+   }
+  ]
+ },
+ {
+  "city": "Antofagasta",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1030
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1230
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1040
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1440
+   }
+  ]
+ },
+ {
+  "city": "Calama",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 880
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1390
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1400
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1500
+   }
+  ]
+ },
+ {
+  "city": "Copiapó",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1150
+   },
+   {
+    "variety": "costina",
+    "unit_price": 850
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1330
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1890
+   }
+  ]
+ },
+ {
+  "city": "La Serena",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 970
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1170
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1430
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1890
+   }
+  ]
+ },
+ {
+  "city": "Valparaíso",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1110
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1120
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1290
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1400
+   }
+  ]
+ },
+ {
+  "city": "Viña del Mar",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1210
+   },
+   {
+    "variety": "costina",
+    "unit_price": 830
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1400
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1440
+   }
+  ]
+ },
+ {
+  "city": "Santiago",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1070
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1200
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1340
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1340
+   }
+  ]
+ },
+ {
+  "city": "Rancagua",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1020
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1100
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1570
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1910
+   }
+  ]
+ },
+ {
+  "city": "Talca",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 720
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1170
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1380
+   },
+   {
+    "variety": "morada",
+    "unit_price": 2010
+   }
+  ]
+ },
+ {
+  "city": "Chillán",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 720
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1250
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1790
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1890
+   }
+  ]
+ },
+ {
+  "city": "Concepción",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1030
+   },
+   {
+    "variety": "costina",
+    "unit_price": 950
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1770
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1320
+   }
+  ]
+ },
+ {
+  "city": "Temuco",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 1040
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1050
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1270
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1650
+   }
+  ]
+ },
+ {
+  "city": "Valdivia",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 730
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1380
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1780
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1790
+   }
+  ]
+ },
+ {
+  "city": "Osorno",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 770
+   },
+   {
+    "variety": "costina",
+    "unit_price": 820
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1630
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1720
+   }
+  ]
+ },
+ {
+  "city": "Puerto Montt",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 720
+   },
+   {
+    "variety": "costina",
+    "unit_price": 970
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1170
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1770
+   }
+  ]
+ },
+ {
+  "city": "Coyhaique",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 910
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1300
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1420
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1910
+   }
+  ]
+ },
+ {
+  "city": "Punta Arenas",
+  "currency": "CLP",
+  "prices": [
+   {
+    "variety": "escarola",
+    "unit_price": 730
+   },
+   {
+    "variety": "costina",
+    "unit_price": 1340
+   },
+   {
+    "variety": "hidroponica",
+    "unit_price": 1160
+   },
+   {
+    "variety": "morada",
+    "unit_price": 1610
+   }
+  ]
+ }
+]

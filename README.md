@@ -9,57 +9,87 @@ frontend and the MCP server reuse. The contract is section 8 of
 |---|---|---|
 | `GET /healthz` | public | Health check |
 | `GET /v1/cities`, `GET /v1/prices?city=` | public | Search lettuce prices by city |
-| `GET /v1/orders`, `GET /v1/orders/{id}` | `orders:read` | View the caller's orders |
+| `GET /v1/orders`, `GET /v1/orders/{order_id}` | `orders:read` | View the caller's orders |
 | `POST /v1/orders` | `orders:write` | Create an order |
-| `GET /openapi.json` | public | OpenAPI 3.1 description |
+| `GET /docs`, `GET /redoc`, `GET /openapi.json` | public | Generated documentation |
 
 ## How it works
 
-- Express 5 + TypeScript (`src/`). Tokens are verified in the API itself with
-  `jose`: RS256 against the Auth0 JWKS, issuer, audience
-  `https://api.comolechuga.cl`, expiry, then the route's scope. Missing or
-  invalid tokens get `401` and scope failures `403`, both with
-  `WWW-Authenticate`. Public routes never look at the token.
-- The user is the token's `sub`. Orders live in Firestore at
+A FastAPI application that follows the FastAPI documentation's defaults, so
+anyone who knows those docs can read it:
+
+```
+app/
+  main.py           # the FastAPI app, CORS, request log
+  config.py         # settings from environment variables (pydantic-settings)
+  auth.py           # token verification: Security(get_current_user, scopes=[...])
+  models.py         # Pydantic request and response models
+  prices.py         # mock prices and city resolution
+  orders.py         # order pricing, lifecycle and stores (Firestore, memory)
+  routers/
+    prices.py       # /v1/cities, /v1/prices
+    orders.py       # /v1/orders
+```
+
+- **Authentication.** Tokens are verified in the API itself with PyJWT:
+  RS256 against the Auth0 JWKS, issuer, audience `https://api.comolechuga.cl`
+  and expiry. Then the route's scopes are checked, declared with
+  `Security(get_current_user, scopes=[...])`.
+  - A missing or invalid token gets `401` with `WWW-Authenticate: Bearer`.
+  - A missing scope gets `403` with
+    `WWW-Authenticate: Bearer error="insufficient_scope", scope="..."`. The
+    FastAPI tutorial uses 401 here, but RFC 6750 reserves 401 for a missing
+    or invalid token, and this is the only deliberate deviation from the
+    tutorial.
+  - Public routes never look at the token.
+- **Errors** are FastAPI's defaults: `{"detail": "..."}`, and `422` with
+  Pydantic's error list for invalid input.
+- **Ownership.** The user is the token's `sub`. Orders live in Firestore at
   `users/{sub}/orders/{id}`, so a user can only ever read their own orders
   (another user's order id returns `404`).
-- Each order records `createdBy.clientId` (token `client_id`, or `azp`) and
-  `createdBy.actor` (the innermost `act.sub` of an On-Behalf-Of chain, e.g.
-  ChatGPT behind the MCP).
-- Every request writes one JSON log line with method, path, status, `sub`,
-  `client_id` and the `act` chain, so you can see which channel acted
-  (web, MCP, ChatGPT). Tokens are never logged.
-- Prices, cities and the order lifecycle (pending → shipped after 5 min →
-  delivered after 30 min) are deterministic mocks copied from the archived
-  `public-chatgpt-app` server.
+- **Channel.** Each order records `created_by.client_id` (token `client_id`,
+  or `azp`) and `created_by.actor` (the innermost `act.sub` of an
+  On-Behalf-Of chain, e.g. ChatGPT behind the MCP).
+- **Request log.** Every request writes one JSON log line with method, path,
+  status, `sub`, `client_id` and the `act` chain, so you can see which channel
+  acted (web, MCP, ChatGPT). Tokens are never logged. Uvicorn also writes its
+  plain-text access log.
+- **Mock data.** Prices, cities and the order lifecycle (pending → shipped
+  after 5 min → delivered after 30 min) are deterministic mocks.
+  `tests/reference_prices.json` pins every price.
 
 ## Local development
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```sh
-npm install
+uv sync
 docker compose up --build   # API on http://localhost:8081, Firestore emulator on :8085
 ```
 
-The compose `api` service runs `tsx watch` with `src/` mounted, against the
-Firestore emulator, and verifies real Auth0 tokens for `https://api.comolechuga.cl`.
+The compose `api` service runs `fastapi dev` with `app/` mounted, against the
+Firestore emulator, and verifies real Auth0 tokens for
+`https://api.comolechuga.cl`. Open http://localhost:8081/docs.
 
 ## Tests
 
 ```sh
-npm run typecheck
-npm test                                  # unit + HTTP tests with a local JWKS
+uv run pytest                     # unit and HTTP tests (TestClient, fake JWKS)
 docker compose up -d firestore
-FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 npm test   # also runs the Firestore integration test
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8085 uv run pytest   # also the Firestore test
 ```
 
-CI runs the unit and HTTP tests; the Firestore integration test is skipped there.
+The HTTP tests replace the JWKS client and the order store with
+`app.dependency_overrides`. CI runs every test except the Firestore one.
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: tests, then build
-and push `us-central1-docker.pkg.dev/lettuce-mcp/services/api:<sha>`, then
-`terraform apply` in `infra/` with the image digest. CI authenticates through
-Workload Identity Federation as `ci-api`.
+Every push to `main` runs `.github/workflows/deploy.yml`:
+1. lint and tests;
+2. build and push `us-central1-docker.pkg.dev/lettuce-mcp/services/api:<sha>`;
+3. `terraform apply` in `infra/` with the image digest.
+
+CI authenticates through Workload Identity Federation as `ci-api`.
 
 `infra/` manages:
 

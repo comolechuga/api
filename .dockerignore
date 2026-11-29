@@ -1,7 +1,9 @@
-node_modules
-dist
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
 infra
-test
+tests
 .git
 .github
 .env
