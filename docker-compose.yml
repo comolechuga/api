@@ -22,6 +22,8 @@ services:
       FIRESTORE_EMULATOR_HOST: firestore:8085
       GOOGLE_CLOUD_PROJECT: lettuce-mcp
       FIRESTORE_DATABASE_ID: lettuce-local
+      # Public id of the Swagger UI client (terraform output docs_client_id).
+      DOCS_CLIENT_ID: frezvZEZzDDdMJLqwHwz89GmHfwsuMNM
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
